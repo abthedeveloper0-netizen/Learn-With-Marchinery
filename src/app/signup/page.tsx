@@ -179,12 +179,6 @@ export default function SignupPage() {
       <Suspense fallback={<div className="text-sm text-brand-charcoal/60">Loading...</div>}>
         <SignupForm />
       </Suspense>
-      <Link
-        href="/courses"
-        className="mt-6 text-sm font-medium text-brand-navy/80 hover:text-brand-navy"
-      >
-        Back to course catalog
-      </Link>
     </main>
   );
 }

@@ -1,17 +1,12 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_COURSE_SEGMENTS = [
-  "/materials",
-  "/exams",
-  "/chat",
-  "/live",
-];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/callback"];
 
-function isProtectedCoursePath(pathname: string): boolean {
-  if (!pathname.startsWith("/courses/")) return false;
-  return PROTECTED_COURSE_SEGMENTS.some((segment) =>
-    pathname.includes(segment)
+function isPublicPath(pathname: string): boolean {
+  return (
+    PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
+    pathname.startsWith("/api/auth/")
   );
 }
 
@@ -55,7 +50,27 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // 1. Protect Owner / Instructor Studio
+  // 1. Require an authenticated account for all pages except auth routes
+  if (!user && !isPublicPath(pathname)) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    if (pathname !== "/") {
+      loginUrl.searchParams.set("next", pathname);
+    }
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Redirect signed-in users away from login/signup pages
+  if (user && (pathname === "/login" || pathname === "/signup")) {
+    const nextParam = request.nextUrl.searchParams.get("next");
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname =
+      nextParam && nextParam.startsWith("/") ? nextParam : "/courses";
+    targetUrl.search = "";
+    return NextResponse.redirect(targetUrl);
+  }
+
+  // 2. Protect Owner / Instructor / Developer Studio
   if (pathname.startsWith("/studio")) {
     if (!user) {
       const loginUrl = request.nextUrl.clone();
@@ -87,14 +102,6 @@ export async function updateSession(request: NextRequest) {
       studioUrl.pathname = "/studio";
       return NextResponse.redirect(studioUrl);
     }
-  }
-
-  // 2. Protect authenticated student course areas
-  if (isProtectedCoursePath(pathname) && !user) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
   }
 
   return supabaseResponse;

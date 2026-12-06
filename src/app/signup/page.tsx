@@ -60,21 +60,19 @@ function SignupForm() {
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-brand-white p-6 shadow-sm sm:p-8">
-      <div className="flex items-center gap-3.5">
-        <span className="inline-flex items-center justify-center rounded-xl border border-border-subtle bg-brand-white p-1">
-          <Image
-            src="/brand/logo.png"
-            alt="Learn With Marchinery"
-            width={120}
-            height={120}
-            className="h-14 w-auto object-contain"
-          />
-        </span>
+      <div className="flex flex-col items-start gap-3">
+        <Image
+          src="/brand/logo.png"
+          alt="Learn With Marchinery"
+          width={286}
+          height={90}
+          className="h-9 w-auto object-contain"
+        />
         <div>
           <h1 className="font-heading text-xl font-bold text-brand-navy">
             Create your account
           </h1>
-          <p className="text-xs text-brand-charcoal/65">
+          <p className="mt-0.5 text-xs text-brand-charcoal/65">
             The secret to getting ahead is getting started.
           </p>
         </div>

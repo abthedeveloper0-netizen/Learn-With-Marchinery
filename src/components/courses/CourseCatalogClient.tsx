@@ -74,18 +74,18 @@ export function CourseCatalogClient({ courses }: CourseCatalogClientProps) {
       {/* Search & Filter Bar */}
       <div className="rounded-2xl border border-border-subtle bg-surface-subtle/70 p-3 sm:p-5">
         <div className="flex flex-col gap-2.5 sm:gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-charcoal/45" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search code (e.g. MTH 101) or title..."
+              placeholder="Search course code or title..."
               className="w-full min-h-[44px] rounded-xl border border-border-subtle bg-brand-white pl-10 pr-4 text-sm text-brand-charcoal outline-none transition focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/15"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
             {levels.map((lvl) => {
               const active = selectedLevel === lvl;
               return (

@@ -40,80 +40,79 @@ export default async function HomePage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="border-b border-border-subtle bg-brand-white">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
             <div className="lg:col-span-7">
-              <h1 className="font-heading text-4xl font-extrabold tracking-tight text-brand-navy sm:text-5xl lg:text-6xl">
+              <h1 className="font-heading text-2xl font-extrabold leading-tight tracking-tight text-brand-navy sm:text-4xl lg:text-5xl">
                 The secret to getting ahead is getting started.
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-charcoal/75 sm:text-lg">
-                Master your coursework with structured video lessons,
-                filterable past questions, timed mock exams, live classes, and
-                direct instructor feedback—all in one place.
+              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-brand-charcoal/75 sm:mt-4 sm:text-base lg:text-lg">
+                Structured video lessons, past questions, timed mock exams, and
+                live instructor support—all in one place.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:gap-3">
                 <Link
                   href="/courses"
-                  className="inline-flex min-h-[46px] items-center rounded-lg bg-brand-blue px-6 py-3 text-sm font-semibold text-brand-white transition hover:bg-brand-blue-hover"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-blue px-4 py-2.5 text-center text-sm font-semibold text-brand-white transition hover:bg-brand-blue-hover sm:px-6"
                 >
                   Explore courses
                 </Link>
                 {!profile ? (
                   <Link
                     href="/signup"
-                    className="inline-flex min-h-[46px] items-center rounded-lg border border-brand-navy/20 bg-brand-white px-6 py-3 text-sm font-semibold text-brand-navy transition hover:bg-surface-subtle"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-brand-navy/20 bg-brand-white px-4 py-2.5 text-center text-sm font-semibold text-brand-navy transition hover:bg-surface-subtle sm:px-6"
                   >
-                    Create free account
+                    Create account
                   </Link>
                 ) : (
                   <Link
                     href="/courses"
-                    className="inline-flex min-h-[46px] items-center rounded-lg border border-brand-navy/20 bg-brand-white px-6 py-3 text-sm font-semibold text-brand-navy transition hover:bg-surface-subtle"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-brand-navy/20 bg-brand-white px-4 py-2.5 text-center text-sm font-semibold text-brand-navy transition hover:bg-surface-subtle sm:px-6"
                   >
-                    Go to my courses
+                    My courses
                   </Link>
                 )}
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border-subtle bg-surface-subtle p-4 sm:p-5">
-                <div className="rounded-xl border border-border-subtle bg-brand-white p-4">
-                  <PlayCircle className="h-6 w-6 text-brand-blue" />
-                  <h2 className="mt-3 font-heading text-sm font-bold text-brand-navy">
+              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-border-subtle bg-surface-subtle p-3 sm:gap-3 sm:p-5">
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-brand-white p-3 sm:block sm:p-4">
+                  <PlayCircle className="h-5 w-5 shrink-0 text-brand-blue sm:h-6 sm:w-6" />
+                  <h2 className="font-heading text-xs font-bold text-brand-navy sm:mt-3 sm:text-sm">
                     Video lessons
                   </h2>
-                  <p className="mt-1 text-xs text-brand-charcoal/70">
+                  <p className="mt-1 hidden text-xs text-brand-charcoal/70 sm:block">
                     Module-by-module lessons with progress tracking.
                   </p>
                 </div>
-                <div className="rounded-xl border border-border-subtle bg-brand-white p-4">
-                  <FileText className="h-6 w-6 text-brand-blue" />
-                  <h2 className="mt-3 font-heading text-sm font-bold text-brand-navy">
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-brand-white p-3 sm:block sm:p-4">
+                  <FileText className="h-5 w-5 shrink-0 text-brand-blue sm:h-6 sm:w-6" />
+                  <h2 className="font-heading text-xs font-bold text-brand-navy sm:mt-3 sm:text-sm">
                     Past questions
                   </h2>
-                  <p className="mt-1 text-xs text-brand-charcoal/70">
+                  <p className="mt-1 hidden text-xs text-brand-charcoal/70 sm:block">
                     Filter PDFs by year, topic, and module.
                   </p>
                 </div>
-                <div className="rounded-xl border border-border-subtle bg-brand-white p-4">
-                  <Timer className="h-6 w-6 text-brand-blue" />
-                  <h2 className="mt-3 font-heading text-sm font-bold text-brand-navy">
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-brand-white p-3 sm:block sm:p-4">
+                  <Timer className="h-5 w-5 shrink-0 text-brand-blue sm:h-6 sm:w-6" />
+                  <h2 className="font-heading text-xs font-bold text-brand-navy sm:mt-3 sm:text-sm">
                     Mock exams
                   </h2>
-                  <p className="mt-1 text-xs text-brand-charcoal/70">
+                  <p className="mt-1 hidden text-xs text-brand-charcoal/70 sm:block">
                     Refresh-safe timer with instant explanations.
                   </p>
                 </div>
-                <div className="rounded-xl border border-border-subtle bg-brand-white p-4">
-                  <div className="flex items-center gap-2">
-                    <MessageSquare className="h-5 w-5 text-brand-blue" />
-                    <Radio className="h-5 w-5 text-brand-navy" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-brand-white p-3 sm:block sm:p-4">
+                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                    <MessageSquare className="h-4 w-4 text-brand-blue sm:h-5 sm:w-5" />
+                    <Radio className="h-4 w-4 text-brand-navy sm:h-5 sm:w-5" />
                   </div>
-                  <h2 className="mt-3 font-heading text-sm font-bold text-brand-navy">
+                  <h2 className="font-heading text-xs font-bold text-brand-navy sm:mt-3 sm:text-sm">
                     Chat &amp; live
                   </h2>
-                  <p className="mt-1 text-xs text-brand-charcoal/70">
+                  <p className="mt-1 hidden text-xs text-brand-charcoal/70 sm:block">
                     Course chat, live sessions, and replays.
                   </p>
                 </div>
@@ -123,7 +122,7 @@ export default async function HomePage() {
         </section>
 
         {/* Featured Courses */}
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14">
           <div className="mb-6 flex items-baseline justify-between">
             <h2 className="font-heading text-2xl font-bold text-brand-navy sm:text-3xl">
               Featured courses

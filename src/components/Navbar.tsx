@@ -86,40 +86,33 @@ export function Navbar({ profile, dark = false }: NavbarProps) {
 
   return (
     <header className={`sticky top-0 z-40 border-b ${navBg}`}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue sm:gap-3"
+          className="flex min-w-0 flex-col items-start gap-0.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
           <span
-            className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-white p-1 ${
-              dark ? "shadow-sm" : "border border-border-subtle"
-            }`}
+            className={
+              dark
+                ? "inline-flex shrink-0 items-center rounded-md bg-brand-white px-2 py-1"
+                : "inline-flex shrink-0 items-center"
+            }
           >
             <Image
               src="/brand/logo.png"
               alt="Learn With Marchinery"
-              width={120}
-              height={120}
-              className="h-9 w-auto object-contain sm:h-11"
+              width={286}
+              height={90}
+              className="h-7 w-auto object-contain sm:h-9"
               priority
             />
           </span>
-          <span className="flex min-w-0 flex-col">
-            <span
-              className={`truncate font-heading text-sm font-bold leading-tight tracking-tight sm:text-lg ${
-                dark ? "text-brand-white" : "text-brand-navy"
-              }`}
-            >
-              Learn With Marchinery
-            </span>
-            <span
-              className={`hidden font-sans text-[11px] font-medium leading-tight sm:block ${
-                dark ? "text-white/70" : "text-brand-charcoal/65"
-              }`}
-            >
-              The secret to getting ahead is getting started.
-            </span>
+          <span
+            className={`truncate max-w-full font-sans text-[11px] font-medium leading-tight sm:text-xs ${
+              dark ? "text-white/75" : "text-brand-charcoal/70"
+            }`}
+          >
+            The secret to getting ahead is getting started.
           </span>
         </Link>
 

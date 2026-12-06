@@ -7,24 +7,19 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center justify-center rounded-xl bg-brand-white p-1">
+            <div className="flex flex-col items-start gap-2">
+              <span className="inline-flex items-center rounded-lg bg-brand-white px-2.5 py-1.5">
                 <Image
                   src="/brand/logo.png"
                   alt="Learn With Marchinery"
-                  width={120}
-                  height={120}
-                  className="h-12 w-auto object-contain"
+                  width={286}
+                  height={90}
+                  className="h-8 w-auto object-contain"
                 />
               </span>
-              <div>
-                <span className="block font-heading text-lg font-bold leading-tight">
-                  Learn With Marchinery
-                </span>
-                <span className="mt-0.5 block font-sans text-xs font-medium text-white/75">
-                  The secret to getting ahead is getting started.
-                </span>
-              </div>
+              <span className="block font-sans text-xs font-medium text-white/80">
+                The secret to getting ahead is getting started.
+              </span>
             </div>
             <p className="mt-3 max-w-md font-sans text-sm leading-relaxed text-white/70">
               Structured video courses, curated study materials, past questions,

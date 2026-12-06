@@ -28,7 +28,7 @@ export default async function StudioTeamPage() {
       admin
         .from("profiles")
         .select("*")
-        .in("role", ["owner", "instructor"])
+        .in("role", ["developer", "owner", "instructor"])
         .order("role", { ascending: false })
         .order("created_at", { ascending: true }),
       admin
@@ -79,6 +79,7 @@ export default async function StudioTeamPage() {
 
       <TeamManagementClient
         currentUserId={profile.id}
+        currentUserRole={profile.role}
         initialMembers={members}
         courses={courses}
         initialAssignments={assignments}

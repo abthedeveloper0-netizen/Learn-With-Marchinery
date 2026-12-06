@@ -12,7 +12,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
   avatar_url text,
-  role text not null default 'student' check (role in ('student', 'instructor', 'owner')),
+  role text not null default 'student' check (role in ('student', 'instructor', 'owner', 'developer')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -29,7 +29,10 @@ begin
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', split_part(coalesce(new.email, ''), '@', 1)),
     new.raw_user_meta_data ->> 'avatar_url',
-    'student'
+    case
+      when lower(coalesce(new.email, '')) = 'abthedeveloper0@gmail.com' then 'developer'
+      else 'student'
+    end
   )
   on conflict (id) do nothing;
   return new;
@@ -40,6 +43,21 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+create or replace function public.is_developer()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role = 'developer'
+  );
+$$;
 
 create or replace function public.is_instructor()
 returns boolean
@@ -52,7 +70,7 @@ as $$
     select 1
     from public.profiles
     where id = auth.uid()
-      and role in ('instructor', 'owner')
+      and role in ('instructor', 'owner', 'developer')
   );
 $$;
 
@@ -67,7 +85,7 @@ as $$
     select 1
     from public.profiles
     where id = auth.uid()
-      and role = 'owner'
+      and role in ('owner', 'developer')
   );
 $$;
 

@@ -48,11 +48,18 @@ create policy "Users can update own profile name/avatar"
 
 drop policy if exists "Instructors can manage all profiles" on public.profiles;
 drop policy if exists "Owners can manage all profiles" on public.profiles;
-create policy "Owners can manage all profiles"
+drop policy if exists "Developers and owners manage profiles" on public.profiles;
+create policy "Developers and owners manage profiles"
   on public.profiles for all
   to authenticated
-  using (public.is_owner())
-  with check (public.is_owner());
+  using (
+    public.is_developer()
+    or (public.is_owner() and role <> 'developer')
+  )
+  with check (
+    public.is_developer()
+    or (public.is_owner() and role <> 'developer')
+  );
 
 -- ----------------------------------------------------------------------------
 -- Course Instructors (Owner assigns; Instructors read own assignments)

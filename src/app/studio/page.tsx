@@ -13,6 +13,7 @@ import {
   createClient,
   getCurrentProfile,
   getStudioCourses,
+  isDeveloperRole,
   isOwnerRole,
 } from "@/lib/supabase/server";
 
@@ -24,6 +25,7 @@ export default async function StudioOverviewPage() {
     createClient(),
   ]);
 
+  const isDeveloper = isDeveloperRole(profile?.role);
   const isOwner = isOwnerRole(profile?.role);
   const accessibleCourses = await getStudioCourses(profile);
   const courseIds = accessibleCourses.map((c) => c.id);
@@ -79,7 +81,11 @@ export default async function StudioOverviewPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="font-heading text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl">
-              {isOwner ? "Owner Studio" : "Instructor Studio"}
+              {isDeveloper
+                ? "Developer Studio"
+                : isOwner
+                  ? "Owner Studio"
+                  : "Instructor Studio"}
             </h1>
             <span className="rounded-md bg-brand-blue/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-brand-blue">
               {profile?.role}

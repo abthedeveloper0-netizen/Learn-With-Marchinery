@@ -52,12 +52,16 @@ export async function getCurrentProfile(): Promise<Profile | null> {
   return (data as Profile | null) ?? null;
 }
 
+export function isDeveloperRole(role?: string | null): boolean {
+  return role === "developer";
+}
+
 export function isInstructorRole(role?: string | null): boolean {
-  return role === "instructor" || role === "owner";
+  return role === "instructor" || role === "owner" || role === "developer";
 }
 
 export function isOwnerRole(role?: string | null): boolean {
-  return role === "owner";
+  return role === "owner" || role === "developer";
 }
 
 export async function requireInstructorProfile(): Promise<Profile> {

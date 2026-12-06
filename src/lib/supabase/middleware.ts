@@ -71,14 +71,18 @@ export async function updateSession(request: NextRequest) {
       .single();
 
     const role = profile?.role;
-    if (role !== "instructor" && role !== "owner") {
+    if (role !== "instructor" && role !== "owner" && role !== "developer") {
       const homeUrl = request.nextUrl.clone();
       homeUrl.pathname = "/courses";
       return NextResponse.redirect(homeUrl);
     }
 
-    // Owner-only routes (Team & Role Management)
-    if (pathname.startsWith("/studio/team") && role !== "owner") {
+    // Owner / Developer-only routes (Team & Role Management)
+    if (
+      pathname.startsWith("/studio/team") &&
+      role !== "owner" &&
+      role !== "developer"
+    ) {
       const studioUrl = request.nextUrl.clone();
       studioUrl.pathname = "/studio";
       return NextResponse.redirect(studioUrl);

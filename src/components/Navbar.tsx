@@ -48,9 +48,17 @@ export function Navbar({ profile, dark = false }: NavbarProps) {
   }, [profile, router]);
 
   const isInstructor =
-    profile?.role === "instructor" || profile?.role === "owner";
-  const isOwner = profile?.role === "owner";
-  const studioLabel = isOwner ? "Owner Studio" : "Instructor Studio";
+    profile?.role === "instructor" ||
+    profile?.role === "owner" ||
+    profile?.role === "developer";
+  const isOwner =
+    profile?.role === "owner" || profile?.role === "developer";
+  const studioLabel =
+    profile?.role === "developer"
+      ? "Developer Studio"
+      : isOwner
+        ? "Owner Studio"
+        : "Instructor Studio";
 
   async function handleSignOut() {
     setSigningOut(true);

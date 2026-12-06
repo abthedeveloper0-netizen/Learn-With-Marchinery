@@ -69,7 +69,9 @@ export function LessonPlayerClient({
   const [postingComment, setPostingComment] = useState(false);
 
   const isInstructor =
-    profile?.role === "instructor" || profile?.role === "owner";
+    profile?.role === "instructor" ||
+    profile?.role === "owner" ||
+    profile?.role === "developer";
 
   const currentIndex = lessons.findIndex((l) => l.id === currentLesson.id);
   const prevLesson = currentIndex > 0 ? lessons[currentIndex - 1] : null;

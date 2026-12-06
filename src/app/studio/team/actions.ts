@@ -10,7 +10,7 @@ export interface TeamActionResult {
   message: string;
 }
 
-const VALID_ROLES: UserRole[] = ["student", "instructor", "owner"];
+const VALID_ROLES: UserRole[] = ["student", "instructor", "owner", "developer"];
 
 async function findAuthUserByEmail(email: string) {
   const admin = createAdminClient();
@@ -42,6 +42,27 @@ async function findAuthUserByEmail(email: string) {
   return null;
 }
 
+async function ensureCanManageTargetRole(
+  actorRole: UserRole,
+  targetUserId: string,
+  nextRole: UserRole
+) {
+  if (nextRole === "developer" && actorRole !== "developer") {
+    throw new Error("Only a developer can assign the developer role.");
+  }
+
+  const admin = createAdminClient();
+  const { data: targetProfile } = await admin
+    .from("profiles")
+    .select("role")
+    .eq("id", targetUserId)
+    .single();
+
+  if (targetProfile?.role === "developer" && actorRole !== "developer") {
+    throw new Error("Owners cannot modify a developer account's role.");
+  }
+}
+
 async function ensureNotLastOwner(targetUserId: string, nextRole: UserRole) {
   if (nextRole === "owner") return;
 
@@ -71,7 +92,7 @@ export async function promoteUserByEmailAction(
   role: UserRole
 ): Promise<TeamActionResult> {
   try {
-    await requireOwnerProfile();
+    const actor = await requireOwnerProfile();
 
     const trimmedEmail = email.trim().toLowerCase();
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
@@ -90,6 +111,7 @@ export async function promoteUserByEmailAction(
       };
     }
 
+    await ensureCanManageTargetRole(actor.role, authUser.id, role);
     await ensureNotLastOwner(authUser.id, role);
 
     const admin = createAdminClient();
@@ -115,7 +137,13 @@ export async function promoteUserByEmailAction(
     revalidatePath("/studio");
 
     const roleLabel =
-      role === "owner" ? "Owner" : role === "instructor" ? "Instructor" : "Student";
+      role === "developer"
+        ? "Developer"
+        : role === "owner"
+          ? "Owner"
+          : role === "instructor"
+            ? "Instructor"
+            : "Student";
     return {
       ok: true,
       message: `${trimmedEmail} now has ${roleLabel} access.`,
@@ -134,12 +162,13 @@ export async function updateMemberRoleAction(
   role: UserRole
 ): Promise<TeamActionResult> {
   try {
-    await requireOwnerProfile();
+    const actor = await requireOwnerProfile();
 
     if (!userId || !VALID_ROLES.includes(role)) {
       return { ok: false, message: "Invalid member or role selection." };
     }
 
+    await ensureCanManageTargetRole(actor.role, userId, role);
     await ensureNotLastOwner(userId, role);
 
     const admin = createAdminClient();

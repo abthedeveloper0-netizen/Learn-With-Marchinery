@@ -35,7 +35,10 @@ export function CourseChatClient({
   const [error, setError] = useState<string | null>(null);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const isStaff = profile.role === "owner" || profile.role === "instructor";
+  const isStaff =
+    profile.role === "owner" ||
+    profile.role === "instructor" ||
+    profile.role === "developer";
 
   const pinnedMessages = useMemo(
     () => messages.filter((m) => m.is_pinned),

@@ -21,6 +21,7 @@ export interface TeamMemberRow {
 
 interface TeamManagementClientProps {
   currentUserId: string;
+  currentUserRole: UserRole;
   initialMembers: TeamMemberRow[];
   courses: Course[];
   initialAssignments: CourseInstructor[];
@@ -28,13 +29,15 @@ interface TeamManagementClientProps {
 
 export function TeamManagementClient({
   currentUserId,
+  currentUserRole,
   initialMembers,
   courses,
   initialAssignments,
 }: TeamManagementClientProps) {
+  const isDeveloper = currentUserRole === "developer";
   const sortedCourses = sortCoursesByCode(courses);
   const [email, setEmail] = useState("");
-  const [targetRole, setTargetRole] = useState<"instructor" | "owner">("instructor");
+  const [targetRole, setTargetRole] = useState<"instructor" | "owner" | "developer">("instructor");
   const [feedback, setFeedback] = useState<{
     ok: boolean;
     message: string;
@@ -162,12 +165,15 @@ export function TeamManagementClient({
               id="promote-role"
               value={targetRole}
               onChange={(e) =>
-                setTargetRole(e.target.value as "instructor" | "owner")
+                setTargetRole(
+                  e.target.value as "instructor" | "owner" | "developer"
+                )
               }
               className="mt-1.5 w-full min-h-[44px] rounded-lg border border-border-subtle bg-brand-white px-3 py-2 text-sm font-medium text-brand-charcoal outline-none transition focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/15"
             >
               <option value="instructor">Instructor</option>
               <option value="owner">Owner</option>
+              {isDeveloper && <option value="developer">Developer</option>}
             </select>
           </div>
 
@@ -246,6 +252,8 @@ export function TeamManagementClient({
           <div className="divide-y divide-border-subtle">
             {initialMembers.map((member) => {
               const isSelf = member.id === currentUserId;
+              const isLockedDeveloper =
+                member.role === "developer" && !isDeveloper;
               const isUpdatingThis = isPending && pendingMemberId === member.id;
               const isSavingCourses = isPending && savingCoursesFor === member.id;
               const assignedIds = assignmentsByInstructor[member.id] ?? [];
@@ -268,9 +276,11 @@ export function TeamManagementClient({
                         )}
                         <span
                           className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold ${
-                            member.role === "owner"
-                              ? "bg-brand-blue/15 text-brand-blue"
-                              : "bg-brand-navy/10 text-brand-navy"
+                            member.role === "developer"
+                              ? "bg-brand-navy text-brand-white"
+                              : member.role === "owner"
+                                ? "bg-brand-blue/15 text-brand-blue"
+                                : "bg-brand-navy/10 text-brand-navy"
                           }`}
                         >
                           {member.role}
@@ -282,25 +292,44 @@ export function TeamManagementClient({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <label
-                        htmlFor={`role-${member.id}`}
-                        className="sr-only"
-                      >
-                        Change role for {member.email || member.full_name}
-                      </label>
-                      <select
-                        id={`role-${member.id}`}
-                        value={member.role}
-                        disabled={isUpdatingThis}
-                        onChange={(e) =>
-                          handleRoleChange(member.id, e.target.value as UserRole)
-                        }
-                        className="min-h-[44px] rounded-lg border border-border-subtle bg-brand-white px-3 py-2 text-xs font-semibold text-brand-charcoal outline-none transition focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/15 disabled:opacity-60"
-                      >
-                        <option value="owner">Owner</option>
-                        <option value="instructor">Instructor</option>
-                        <option value="student">Student (remove access)</option>
-                      </select>
+                      {isLockedDeveloper ? (
+                        <span
+                          title="Only a developer can change this role"
+                          className="inline-flex min-h-[44px] items-center rounded-lg border border-border-subtle bg-surface-subtle px-3 py-2 text-xs font-semibold text-brand-charcoal/70"
+                        >
+                          Protected (Developer)
+                        </span>
+                      ) : (
+                        <>
+                          <label
+                            htmlFor={`role-${member.id}`}
+                            className="sr-only"
+                          >
+                            Change role for {member.email || member.full_name}
+                          </label>
+                          <select
+                            id={`role-${member.id}`}
+                            value={member.role}
+                            disabled={isUpdatingThis}
+                            onChange={(e) =>
+                              handleRoleChange(
+                                member.id,
+                                e.target.value as UserRole
+                              )
+                            }
+                            className="min-h-[44px] rounded-lg border border-border-subtle bg-brand-white px-3 py-2 text-xs font-semibold text-brand-charcoal outline-none transition focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/15 disabled:opacity-60"
+                          >
+                            {isDeveloper && (
+                              <option value="developer">Developer</option>
+                            )}
+                            <option value="owner">Owner</option>
+                            <option value="instructor">Instructor</option>
+                            <option value="student">
+                              Student (remove access)
+                            </option>
+                          </select>
+                        </>
+                      )}
                     </div>
                   </div>
 

@@ -86,13 +86,13 @@ export function Navbar({ profile, dark = false }: NavbarProps) {
 
   return (
     <header className={`sticky top-0 z-40 border-b ${navBg}`}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          className="flex min-w-0 items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue sm:gap-3"
         >
           <span
-            className={`inline-flex items-center justify-center rounded-xl bg-brand-white px-1.5 py-1 ${
+            className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-white p-1 ${
               dark ? "shadow-sm" : "border border-border-subtle"
             }`}
           >
@@ -101,20 +101,20 @@ export function Navbar({ profile, dark = false }: NavbarProps) {
               alt="Learn With Marchinery"
               width={120}
               height={120}
-              className="h-11 w-auto object-contain sm:h-12"
+              className="h-9 w-auto object-contain sm:h-11"
               priority
             />
           </span>
-          <span className="hidden sm:flex sm:flex-col">
+          <span className="flex min-w-0 flex-col">
             <span
-              className={`font-heading text-base font-bold leading-tight tracking-tight sm:text-lg ${
+              className={`truncate font-heading text-sm font-bold leading-tight tracking-tight sm:text-lg ${
                 dark ? "text-brand-white" : "text-brand-navy"
               }`}
             >
               Learn With Marchinery
             </span>
             <span
-              className={`font-sans text-[11px] font-medium leading-tight ${
+              className={`hidden font-sans text-[11px] font-medium leading-tight sm:block ${
                 dark ? "text-white/70" : "text-brand-charcoal/65"
               }`}
             >

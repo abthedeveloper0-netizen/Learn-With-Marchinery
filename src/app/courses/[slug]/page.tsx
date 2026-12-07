@@ -7,7 +7,6 @@ import {
   Timer,
   MessageSquare,
   Radio,
-  CheckCircle2,
   Clock,
 } from "lucide-react";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
@@ -65,7 +64,6 @@ export default async function CourseDetailPage({
   const lessons = (lessonsData ?? []) as Lesson[];
 
   const firstLesson = lessons[0];
-  const firstFreeLesson = lessons.find((l) => l.is_free_preview) ?? firstLesson;
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-white text-brand-charcoal">
@@ -88,6 +86,13 @@ export default async function CourseDetailPage({
                 <span className="rounded-md bg-white/10 px-2.5 py-1 font-mono text-white/80">
                   {course.level}
                 </span>
+                <span className="rounded-md bg-white/15 px-2.5 py-1 font-mono font-semibold text-white">
+                  {course.access_type === "learnlab"
+                    ? course.price_label
+                      ? `LearnLab · ${course.price_label}`
+                      : "LearnLab"
+                    : "Free with account"}
+                </span>
                 <span className="font-mono text-white/60">
                   {modules.length} modules · {lessons.length} lessons
                 </span>
@@ -108,23 +113,32 @@ export default async function CourseDetailPage({
               )}
 
               <div className="mt-7 flex flex-wrap gap-3">
-                {firstLesson ? (
-                  <Link
-                    href={`/courses/${course.slug}/learn/${firstLesson.id}`}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-blue px-5 py-2.5 text-sm font-semibold text-brand-white transition hover:bg-brand-blue-hover"
-                  >
-                    <PlayCircle className="h-4 w-4" />
-                    {profile ? "Continue learning" : "Start learning"}
-                  </Link>
-                ) : null}
-
-                {!profile && firstFreeLesson?.is_free_preview && (
-                  <Link
-                    href={`/courses/${course.slug}/learn/${firstFreeLesson.id}`}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/20 px-4 py-2.5 text-sm font-semibold text-brand-white transition hover:bg-white/10"
-                  >
-                    Watch free preview
-                  </Link>
+                {profile ? (
+                  firstLesson ? (
+                    <Link
+                      href={`/courses/${course.slug}/learn/${firstLesson.id}`}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-blue px-5 py-2.5 text-sm font-semibold text-brand-white transition hover:bg-brand-blue-hover"
+                    >
+                      <PlayCircle className="h-4 w-4" />
+                      Continue learning
+                    </Link>
+                  ) : null
+                ) : (
+                  <>
+                    <Link
+                      href={`/login?next=/courses/${course.slug}`}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-blue px-5 py-2.5 text-sm font-semibold text-brand-white transition hover:bg-brand-blue-hover"
+                    >
+                      <Lock className="h-4 w-4" />
+                      Sign in to access course
+                    </Link>
+                    <Link
+                      href="/signup"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/20 px-4 py-2.5 text-sm font-semibold text-brand-white transition hover:bg-white/10"
+                    >
+                      Create free account
+                    </Link>
+                  </>
                 )}
               </div>
             </div>
@@ -237,11 +251,15 @@ export default async function CourseDetailPage({
 
                     <ul className="divide-y divide-border-subtle">
                       {modLessons.map((lesson, lIdx) => {
-                        const canAccess = Boolean(profile) || lesson.is_free_preview;
+                        const canAccess = Boolean(profile);
                         return (
                           <li key={lesson.id}>
                             <Link
-                              href={`/courses/${course.slug}/learn/${lesson.id}`}
+                              href={
+                                canAccess
+                                  ? `/courses/${course.slug}/learn/${lesson.id}`
+                                  : `/login?next=/courses/${course.slug}`
+                              }
                               className="flex min-h-[52px] items-center justify-between gap-4 px-5 py-3.5 transition hover:bg-surface-subtle/50"
                             >
                               <div className="flex items-center gap-3">
@@ -254,10 +272,9 @@ export default async function CourseDetailPage({
                                   <p className="text-sm font-medium text-brand-charcoal">
                                     {lIdx + 1}. {lesson.title}
                                   </p>
-                                  {lesson.is_free_preview && !profile && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-blue">
-                                      <CheckCircle2 className="h-3 w-3" />
-                                      Free preview
+                                  {!canAccess && (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-charcoal/55">
+                                      Sign in to watch
                                     </span>
                                   )}
                                 </div>

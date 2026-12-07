@@ -8,7 +8,7 @@ import {
   extractYouTubeId,
   getYouTubeThumbnailUrl,
 } from "@/lib/media/youtube";
-import type { Course } from "@/types/database";
+import type { Course, CourseAccessType } from "@/types/database";
 
 export interface CourseFormValues {
   courseCode: string;
@@ -18,6 +18,9 @@ export interface CourseFormValues {
   description: string;
   category: string;
   level: string;
+  accessType: CourseAccessType;
+  priceLabel: string;
+  whatsappUrl: string;
   introUrl: string;
   coverUrl: string;
   isPublished: boolean;
@@ -40,6 +43,9 @@ export function courseToFormValues(course: Course): CourseFormValues {
     description: course.description ?? "",
     category: course.category || "General",
     level: course.level || "100 Level",
+    accessType: course.access_type ?? "free",
+    priceLabel: course.price_label ?? "",
+    whatsappUrl: course.whatsapp_url ?? "",
     introUrl: course.intro_youtube_id ?? "",
     coverUrl: course.cover_image_url ?? "",
     isPublished: course.is_published,
@@ -54,6 +60,9 @@ export const EMPTY_COURSE_FORM: CourseFormValues = {
   description: "",
   category: "General",
   level: "100 Level",
+  accessType: "free",
+  priceLabel: "",
+  whatsappUrl: "",
   introUrl: "",
   coverUrl: "",
   isPublished: true,
@@ -330,6 +339,57 @@ export function CourseForm({
               </button>
             </div>
           )}
+        </div>
+      </div>
+
+      <div className="sm:col-span-2 grid gap-4 rounded-xl border border-border-subtle bg-surface-subtle/60 p-4 sm:grid-cols-3">
+        <div>
+          <label className="block text-sm font-medium text-brand-charcoal">
+            Course access
+          </label>
+          <select
+            value={values.accessType}
+            onChange={(e) =>
+              onChange({
+                ...values,
+                accessType: e.target.value as CourseAccessType,
+              })
+            }
+            className="mt-1.5 w-full min-h-[44px] rounded-lg border border-border-subtle bg-brand-white px-3.5 py-2 text-sm outline-none focus:border-brand-navy"
+          >
+            <option value="free">Free (Account required)</option>
+            <option value="learnlab">LearnLab (Paid / Enrolled)</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-brand-charcoal">
+            Price label (for LearnLab)
+          </label>
+          <input
+            type="text"
+            value={values.priceLabel}
+            onChange={(e) =>
+              onChange({ ...values, priceLabel: e.target.value })
+            }
+            placeholder="e.g. ₦5,000"
+            className="mt-1.5 w-full min-h-[44px] rounded-lg border border-border-subtle bg-brand-white px-3.5 py-2 text-sm outline-none focus:border-brand-navy"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-brand-charcoal">
+            WhatsApp group / signup link
+          </label>
+          <input
+            type="url"
+            value={values.whatsappUrl}
+            onChange={(e) =>
+              onChange({ ...values, whatsappUrl: e.target.value })
+            }
+            placeholder="https://chat.whatsapp.com/..."
+            className="mt-1.5 w-full min-h-[44px] rounded-lg border border-border-subtle bg-brand-white px-3.5 py-2 text-sm outline-none focus:border-brand-navy"
+          />
         </div>
       </div>
 

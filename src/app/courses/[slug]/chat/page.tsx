@@ -5,6 +5,8 @@ import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CourseChatClient } from "@/components/chat/CourseChatClient";
+import { LearnLabGateCard } from "@/components/courses/LearnLabGateCard";
+import { hasCourseWorkspaceAccess } from "@/lib/courses/access";
 import type { Course, CourseMessage } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -33,10 +35,23 @@ export default async function CourseChatPage({
   if (!courseData) notFound();
   const course = courseData as Course;
 
+  const canAccess = await hasCourseWorkspaceAccess(supabase, course, profile);
+  if (!canAccess) {
+    return (
+      <div className="flex min-h-screen flex-col bg-brand-white text-brand-charcoal">
+        <Navbar profile={profile} />
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6">
+          <LearnLabGateCard course={course} />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   const { data: messagesData } = await supabase
     .from("course_messages")
     .select(
-      "id, course_id, user_id, body, is_pinned, mentions_teacher, created_at, profiles(full_name, avatar_url, role)"
+      "id, course_id, user_id, body, message_type, audio_url, audio_duration_seconds, is_pinned, mentions_teacher, created_at, profiles(full_name, avatar_url, role)"
     )
     .eq("course_id", course.id)
     .order("created_at", { ascending: false })
@@ -73,6 +88,7 @@ export default async function CourseChatPage({
           profile={profile}
           initialMessages={initialMessages}
           hasMoreInitial={initialMessages.length === 50}
+          whatsappUrl={course.whatsapp_url}
         />
       </main>
 

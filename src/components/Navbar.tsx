@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, LogOut, LayoutDashboard, BookOpen } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, BookOpen, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/types/database";
 
@@ -12,6 +12,16 @@ interface NavbarProps {
   profile: Profile | null;
   dark?: boolean;
 }
+
+const SECTION_LINKS = [
+  { label: "About", href: "/#about" },
+  { label: "Team", href: "/#team" },
+  { label: "Gallery", href: "/#gallery" },
+  { label: "Courses", href: "/#courses" },
+  { label: "Impact", href: "/#impact" },
+  { label: "Resources", href: "/#resources" },
+  { label: "Contact", href: "/#contact" },
+];
 
 export function Navbar({ profile, dark = false }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -117,14 +127,38 @@ export function Navbar({ profile, dark = false }: NavbarProps) {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-1.5 md:flex">
+          <div className="hidden items-center gap-0.5 lg:flex">
+            {SECTION_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`inline-flex min-h-[36px] items-center rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                  dark
+                    ? "text-white/75 hover:bg-white/5 hover:text-brand-white"
+                    : "text-brand-charcoal/80 hover:bg-surface-subtle hover:text-brand-navy"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
           <Link
             href="/courses"
             className={linkClass(pathname.startsWith("/courses"))}
           >
             <BookOpen className="h-4 w-4" />
-            Courses
+            Catalog
           </Link>
+          {profile && (
+            <Link
+              href="/learnlab"
+              className={linkClass(pathname.startsWith("/learnlab"))}
+            >
+              <Sparkles className="h-4 w-4" />
+              LearnLab
+            </Link>
+          )}
           {isInstructor && (
             <Link
               href="/studio"
@@ -184,6 +218,7 @@ export function Navbar({ profile, dark = false }: NavbarProps) {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
           aria-label="Toggle navigation menu"
           className="inline-flex h-11 w-11 items-center justify-center rounded-lg md:hidden hover:bg-current/10"
         >
@@ -191,24 +226,59 @@ export function Navbar({ profile, dark = false }: NavbarProps) {
         </button>
       </div>
 
+      {/* Mobile Drawer Backdrop */}
+      {mobileOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 top-[61px] z-30 bg-black/35 md:hidden"
+        />
+      )}
+
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div
-          className={`border-t px-4 py-4 md:hidden ${
+          className={`relative z-40 border-t px-4 py-4 md:hidden ${
             dark
               ? "border-white/10 bg-brand-charcoal"
               : "border-border-subtle bg-brand-white"
           }`}
         >
           <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-3 gap-1.5 border-b border-current/10 pb-3">
+              {SECTION_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+                    dark
+                      ? "bg-white/5 text-white/85 hover:bg-white/10"
+                      : "bg-surface-subtle text-brand-navy hover:bg-brand-navy/5"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
             <Link
               href="/courses"
               onClick={() => setMobileOpen(false)}
               className={linkClass(pathname.startsWith("/courses"))}
             >
               <BookOpen className="h-4 w-4" />
-              Courses
+              Course Catalog
             </Link>
+            {profile && (
+              <Link
+                href="/learnlab"
+                onClick={() => setMobileOpen(false)}
+                className={linkClass(pathname.startsWith("/learnlab"))}
+              >
+                <Sparkles className="h-4 w-4" />
+                LearnLab Cohorts
+              </Link>
+            )}
             {isInstructor && (
               <Link
                 href="/studio"

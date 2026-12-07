@@ -10,6 +10,8 @@ import {
   Timer,
   Radio,
   ExternalLink,
+  Sparkles,
+  Globe,
 } from "lucide-react";
 
 interface StudioNavProps {
@@ -50,8 +52,20 @@ export function StudioNav({ isOwner }: StudioNavProps) {
       icon: Radio,
       active: pathname.startsWith("/studio/live"),
     },
+    {
+      href: "/studio/learnlab",
+      label: "LearnLab Cohorts",
+      icon: Sparkles,
+      active: pathname.startsWith("/studio/learnlab"),
+    },
     ...(isOwner
       ? [
+          {
+            href: "/studio/site",
+            label: "Site & Team Editor",
+            icon: Globe,
+            active: pathname.startsWith("/studio/site"),
+          },
           {
             href: "/studio/team",
             label: "Team & Roles",

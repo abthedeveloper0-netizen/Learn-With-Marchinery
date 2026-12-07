@@ -1,13 +1,33 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/auth/callback"];
+const PUBLIC_EXACT_PATHS = ["/", "/courses"];
+const PUBLIC_PREFIX_PATHS = [
+  "/login",
+  "/signup",
+  "/auth/callback",
+  "/api/auth/",
+];
 
 function isPublicPath(pathname: string): boolean {
-  return (
-    PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
-    pathname.startsWith("/api/auth/")
-  );
+  if (PUBLIC_EXACT_PATHS.includes(pathname)) return true;
+
+  if (
+    PUBLIC_PREFIX_PATHS.some(
+      (p) => pathname === p || pathname.startsWith(p)
+    )
+  ) {
+    return true;
+  }
+
+  // Allow /courses/[slug] overview only (intro, intro video, modules).
+  // Deeper routes (/learn, /materials, /exams, /chat, /live) require auth.
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length === 2 && segments[0] === "courses") {
+    return true;
+  }
+
+  return false;
 }
 
 export async function updateSession(request: NextRequest) {
@@ -92,9 +112,10 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(homeUrl);
     }
 
-    // Owner / Developer-only routes (Team & Role Management)
+    // Owner / Developer-only routes (Team & Role Management, Site & Team Editor)
     if (
-      pathname.startsWith("/studio/team") &&
+      (pathname.startsWith("/studio/team") ||
+        pathname.startsWith("/studio/site")) &&
       role !== "owner" &&
       role !== "developer"
     ) {

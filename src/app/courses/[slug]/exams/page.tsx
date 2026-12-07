@@ -5,6 +5,8 @@ import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MockExamsClient } from "@/components/exams/MockExamsClient";
+import { LearnLabGateCard } from "@/components/courses/LearnLabGateCard";
+import { hasCourseWorkspaceAccess } from "@/lib/courses/access";
 import type { Course, MockAttempt, MockExam } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +34,19 @@ export default async function CourseExamsPage({
 
   if (!courseData) notFound();
   const course = courseData as Course;
+
+  const canAccess = await hasCourseWorkspaceAccess(supabase, course, profile);
+  if (!canAccess) {
+    return (
+      <div className="flex min-h-screen flex-col bg-brand-white text-brand-charcoal">
+        <Navbar profile={profile} />
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6">
+          <LearnLabGateCard course={course} />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   const [{ data: examsData }, { data: attemptsData }] = await Promise.all([
     supabase

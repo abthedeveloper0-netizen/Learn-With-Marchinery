@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 function LoginForm() {
   const [email, setEmail] = useState("");
@@ -11,7 +12,6 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/courses";
 
@@ -34,7 +34,7 @@ function LoginForm() {
         return;
       }
 
-      router.refresh();
+      window.dispatchEvent(new Event("lwm:navigate-start"));
       window.location.assign(nextPath);
     } catch {
       setError("Unable to reach authentication service. Check your .env.local keys.");
@@ -62,7 +62,23 @@ function LoginForm() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <div className="mt-6">
+        <GoogleSignInButton
+          nextPath={nextPath}
+          label="Continue with Google"
+          onError={setError}
+        />
+      </div>
+
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px flex-1 bg-border-subtle" />
+        <span className="text-xs font-medium uppercase tracking-wider text-brand-charcoal/50">
+          or
+        </span>
+        <div className="h-px flex-1 bg-border-subtle" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label
             htmlFor="email"

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PlayCircle, FileText, Timer, MessageSquare } from "lucide-react";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
+import { sortCoursesByCode } from "@/lib/courses/sort";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
@@ -41,11 +42,13 @@ export default async function CoursesPage() {
     lessonCounts.set(l.course_id, (lessonCounts.get(l.course_id) ?? 0) + 1);
   });
 
-  const courses: CatalogCourse[] = (coursesData ?? []).map((c) => ({
-    ...c,
-    module_count: moduleCounts.get(c.id) ?? 0,
-    lesson_count: lessonCounts.get(c.id) ?? 0,
-  }));
+  const courses: CatalogCourse[] = sortCoursesByCode(
+    (coursesData ?? []).map((c) => ({
+      ...c,
+      module_count: moduleCounts.get(c.id) ?? 0,
+      lesson_count: lessonCounts.get(c.id) ?? 0,
+    }))
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-white text-brand-charcoal">

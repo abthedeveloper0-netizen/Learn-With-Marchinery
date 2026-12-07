@@ -208,11 +208,26 @@ export function CourseCatalogClient({ courses }: CourseCatalogClientProps) {
                       </div>
 
                       <div className="flex flex-1 flex-col p-4">
-                        {course.course_code && (
-                          <span className="mb-1.5 inline-block w-fit rounded bg-brand-navy px-2 py-0.5 font-mono text-[11px] font-semibold text-brand-white">
-                            {course.course_code}
+                        <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                          {course.course_code && (
+                            <span className="inline-block w-fit rounded bg-brand-navy px-2 py-0.5 font-mono text-[11px] font-semibold text-brand-white">
+                              {course.course_code}
+                            </span>
+                          )}
+                          <span
+                            className={`inline-block w-fit rounded px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                              course.access_type === "learnlab"
+                                ? "bg-brand-blue/15 text-brand-blue"
+                                : "bg-surface-subtle text-brand-charcoal/75"
+                            }`}
+                          >
+                            {course.access_type === "learnlab"
+                              ? course.price_label
+                                ? `LearnLab · ${course.price_label}`
+                                : "LearnLab"
+                              : "Free"}
                           </span>
-                        )}
+                        </div>
                         <h3 className="font-heading text-base font-bold leading-snug text-brand-navy group-hover:text-brand-blue transition-colors">
                           {course.title}
                         </h3>
